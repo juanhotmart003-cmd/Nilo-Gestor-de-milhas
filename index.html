@@ -117,7 +117,7 @@ input:focus,button:focus-visible,a:focus-visible{outline:2px solid #C99A12;outli
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700; color: #4A443A"><span>E-mail <span style="font-weight: 500; color: #8A8273">(opcional)</span></span>
 <input type="email" id="email" placeholder="seu@email.com" style="height: 52px; border-radius: 12px; border: 1px solid #D8CFBF; background: #FFFDF8; color: #15130F; font-size: 16px; padding: 0 16px; font-family: Geist, sans-serif">
 </label>
-<p id="e0" style="display:none;margin: 0; color: #A3261C; font-size: 14px; font-weight: 700">Preencha seu nome e WhatsApp para receber a análise.</p>
+<p id="e0" style="display:none;margin: 0; color: #A3261C; font-size: 14px; font-weight: 700">Preencha seu nome e um WhatsApp com DDD para receber a análise.</p>
 <div style="display: flex; align-items: center; gap: 12px; background: #F7DE8A; border: 1px solid #E8C75A; border-radius: 14px; padding: 14px 16px; font-size: 15px; font-weight: 700; color: #15130F; line-height: 1.35"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="flex: none"><circle cx="12" cy="12" r="9.5" fill="none" stroke="#15130F" stroke-width="2.2"></circle><path d="M12 7v5l3.2 2" fill="none" stroke="#15130F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>Sua análise chega no seu WhatsApp em menos de 5 minutos.</span></div>
 <button type="button" id="send" class="btn" style="background:#F2C230;color:#15130F;width:100%">Quero minha análise grátis</button>
 <button type="button" id="cback" style="min-height: 44px; border: 0; background: transparent; color: #6B6457; font-size: 14px; font-weight: 700; font-family: Geist, sans-serif; cursor: pointer">Voltar</button>
@@ -336,6 +336,27 @@ input:focus,button:focus-visible,a:focus-visible{outline:2px solid #C99A12;outli
 </div>
 
 <script>
+// Cole aqui a URL do app da web do Apps Script (termina em /exec)
+const WEB_APP_URL='https://script.google.com/macros/s/AKfycbxWbk-DaEV0xg1nQgZI60xpgxJOpRRzf6kIrSvMXy7tPwFvniWSCW7MBjeUBBcg5D_N/exec';
+const MAPA={
+ 'Acima de R$ 50 mil':'acima_de_r$50.000,00','R$ 30 a 50 mil':'entre_r$30.000,00_a_r$50.000,00','R$ 20 a 30 mil':'entre_r$20.000,00_a_r$30.000,00','R$ 10 a 20 mil':'entre_r$10.000,00_a_r$20.000,00','Abaixo de R$ 10 mil':'abaixo_de_r$10.000,00',
+ 'Mais de 3':'mais_de_3','2 ou 3':'na_média_2_ou_3','Apenas 1':'apenas_1',
+ 'Já voo de executiva, mas pago em dinheiro':'já_viajo_na_executiva,_mas_compro_as_passagens_em_dinheiro_por_não_encontrar_preços_melhores.',
+ 'Já usei milhas, mas não acho mais preço bom':'já_usei_milhas_para_executiva,_mas_não_acho_mais_opções_baratas._se_encontrasse_escolheria_a_executiva.',
+ 'Só voo de econômica e prefiro assim':'viajo_apenas_de_econômica_e_quero_continuar_assim._meu_foco_é_economizar,_então_não_faço_questão_da_executiva',
+ 'Resolver uma viagem específica':'busco_uma_solução_para_resolver_uma_viagem_específica',
+ 'Aprender a emitir sozinho':'quero_aprender_a_emitir_passagens_em_executiva_é_dedicar_tempo_para_isso,_não_apenas_para_a_próxima_viagem.',
+ 'Não tenho tempo, quero uma solução completa':'não_tenho_tempo_e_gostaria_de_conhecer_uma_solução_completa_para_todas_as_minhas_viagens_futuras'};
+function telefone(v){let d=v.replace(/\D/g,'');if(d.length===10||d.length===11)d='55'+d;return d}
+function enviarLead(d){
+ const q=new URLSearchParams(location.search);
+ const payload={nome:d.nome,email:d.email,telefone:telefone(d.whatsapp),instagram:'',
+  gasto_cartao_mes:MAPA[d.respostas[0]]||d.respostas[0],viagens_ano:MAPA[d.respostas[1]]||d.respostas[1],contexto_viagens:MAPA[d.respostas[2]]||d.respostas[2],objetivo:MAPA[d.respostas[3]]||d.respostas[3],
+  formulario:'pagina',classificacao:d.classificacao,
+  utm_source:q.get('utm_source')||'',utm_medium:q.get('utm_medium')||'',utm_campaign:q.get('utm_campaign')||'',utm_content:q.get('utm_content')||'',utm_term:q.get('utm_term')||'',pagina:location.origin+location.pathname};
+ if(!/^https:\/\/script\.google\.com\//.test(WEB_APP_URL))return;
+ fetch(WEB_APP_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)}).catch(()=>{});
+}
 const QS=[["Quanto você gasta por mês no cartão de crédito?", ["Acima de R$ 50 mil", "R$ 30 a 50 mil", "R$ 20 a 30 mil", "R$ 10 a 20 mil", "Abaixo de R$ 10 mil"]], ["Quantas viagens você faz por ano, somando nacionais e internacionais?", ["Mais de 3", "2 ou 3", "Apenas 1"]], ["Qual frase mais combina com você hoje?", ["Já voo de executiva, mas pago em dinheiro", "Já usei milhas, mas não acho mais preço bom", "Só voo de econômica e prefiro assim"]], ["O que você busca agora?", ["Resolver uma viagem específica", "Aprender a emitir sozinho", "Não tenho tempo, quero uma solução completa"]]];const $=id=>document.getElementById(id);let step=0;const ans=[null,null,null,null];
 function score(){const g=ans[0],c=ans[2],o=ans[3];if(g==='Abaixo de R$ 10 mil'||o==='Aprender a emitir sozinho'||c==='Só voo de econômica e prefiro assim')return'C';if(['Acima de R$ 50 mil','R$ 30 a 50 mil','R$ 20 a 30 mil'].includes(g)&&o==='Não tenho tempo, quero uma solução completa')return'A';return'B'}
 function render(scroll){
@@ -346,8 +367,10 @@ function render(scroll){
  if(scroll&&window.innerWidth<760)$('analise').scrollIntoView({behavior:'smooth',block:'start'});
 }
 $('qback').onclick=()=>{step=Math.max(0,step-1);render()};$('cback').onclick=()=>{step=3;render()};
-$('send').onclick=()=>{if(!$('nome').value.trim()||!$('whats').value.trim()){$('e0').style.display='block';return}
+let enviado=false;
+$('send').onclick=()=>{if(enviado)return;const dig=$('whats').value.replace(/\D/g,'');if(!$('nome').value.trim()||dig.length<10||dig.length>13){$('e0').style.display='block';return}enviado=true;
  window.leadData={respostas:ans,classificacao:score(),nome:$('nome').value.trim(),whatsapp:$('whats').value.trim(),email:$('email').value.trim()};
+ enviarLead(window.leadData);
  $('first').textContent=$('nome').value.trim().split(' ')[0];step=5;render(true)};
 render();
 </script>
