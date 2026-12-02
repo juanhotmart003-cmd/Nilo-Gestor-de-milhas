@@ -50,6 +50,14 @@ input:focus,button:focus-visible,a:focus-visible{outline:2px solid #C99A12;outli
 }
 .opt{min-height:44px;padding:0 16px;border-radius:999px;font-size:14px;font-weight:700;font-family:Geist,sans-serif;cursor:pointer;background:#FFFDF8;color:#15130F;border:1px solid #D8CFBF}.opt.on{background:#15130F;color:#F2C230;border-color:#15130F}html{scroll-behavior:smooth}</style>
 
+<!-- Meta Pixel -->
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init','25756449564024189');
+fbq('track','PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=25756449564024189&amp;ev=PageView&amp;noscript=1"></noscript>
+<!-- Fim Meta Pixel -->
 </head>
 <body>
 <div style="background: #0B0A09; color: #F4EFE6; font-family: Geist, system-ui, sans-serif; font-size: 17px; line-height: 1.6; min-height: 100vh">
@@ -126,8 +134,8 @@ input:focus,button:focus-visible,a:focus-visible{outline:2px solid #C99A12;outli
 <p class="mono" style="margin: 0; font-size: 10px; color: #8A6A0B">Embarque confirmado</p>
 <h2 class="serif" style="margin: 0; font-size: 30px; line-height: 1.1">Pronto, <span id="first"></span>. Sua análise está na fila.</h2>
 <p style="margin: 0; color: #4A443A; font-size: 16px">O Nilo vai te chamar no WhatsApp para levantar seus cartões e saldos. Se preferir, já pode chamar agora.</p>
-<a href="#" class="btn" style="background: #15130F; color: #F4EFE6; width: 100%">Falar com o Nilo no WhatsApp</a>
-<p class="mono" style="margin: 0; font-size: 10px; color: #8A8273">[número do WhatsApp do Nilo]</p>
+<a id="wa" href="https://wa.me/5551980526960" target="_blank" rel="noopener" class="btn" style="background:#15130F;color:#F4EFE6;width:100%">Falar com o Nilo no WhatsApp</a>
+<p class="mono" style="margin: 0; font-size: 10px; color: #8A8273">WhatsApp do Nilo · (51) 98052-6960</p>
 </div>
 </div>
 </div>
@@ -371,6 +379,8 @@ let enviado=false;
 $('send').onclick=()=>{if(enviado)return;const dig=$('whats').value.replace(/\D/g,'');if(!$('nome').value.trim()||dig.length<10||dig.length>13){$('e0').style.display='block';return}enviado=true;
  window.leadData={respostas:ans,classificacao:score(),nome:$('nome').value.trim(),whatsapp:$('whats').value.trim(),email:$('email').value.trim()};
  enviarLead(window.leadData);
+ try{if(window.fbq)fbq('track','Lead',{content_name:'Analise gratis milhas',lead_class:window.leadData.classificacao})}catch(e){}
+ $('wa').href='https://wa.me/5551980526960?text='+encodeURIComponent('Olá, Nilo! Acabei de pedir minha análise grátis das milhas pelo site. Meu nome é '+window.leadData.nome+'.');
  $('first').textContent=$('nome').value.trim().split(' ')[0];step=5;render(true)};
 render();
 </script>
